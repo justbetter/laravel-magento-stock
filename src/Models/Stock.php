@@ -20,6 +20,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property bool $sync
  * @property bool $in_stock
  * @property Backorders $backorders
+ * @property ?array $advanced_stock
  * @property int $quantity
  * @property ?array $msi_stock
  * @property ?array $msi_status
@@ -45,6 +46,7 @@ class Stock extends Model
         'sync' => 'bool',
         'in_stock' => 'bool',
         'backorders' => Backorders::class,
+        'advanced_stock' => 'array',
         'retrieve' => 'bool',
         'update' => 'bool',
         'last_retrieved' => 'datetime',
@@ -99,7 +101,7 @@ class Stock extends Model
 
     public function getActivitylogOptions(): LogOptions
     {
-        $fields = ['sync', 'backorders'];
+        $fields = ['sync', 'backorders', 'advanced_stock'];
 
         if (BaseRepository::resolve()->msi()) {
             $fields = array_merge($fields, ['msi_stock', 'msi_status']);

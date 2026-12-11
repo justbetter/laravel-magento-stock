@@ -111,6 +111,27 @@ class MyStockRepository extends Repository
 }
 ```
 
+#### Advanced inventory settings
+
+Optionally add `advanced_stock` to update the advanced inventory settings of a product. Only the options you set are sent to Magento, and products without `advanced_stock` are left untouched.
+
+```php
+return StockData::of([
+    'sku' => $sku,
+    'quantity' => 10,
+    'in_stock' => true,
+    'advanced_stock' => [
+        'use_config_max_sale_qty' => true,
+        'use_config_min_sale_qty' => false,
+        'min_sale_qty' => 5,
+    ],
+]);
+```
+
+Available options: `use_config_manage_stock`, `manage_stock`, `use_config_min_qty`, `min_qty`, `use_config_min_sale_qty`, `min_sale_qty`, `use_config_max_sale_qty`, `max_sale_qty`, `use_config_notify_stock_qty`, `notify_stock_qty`, `use_config_qty_increments`, `qty_increments`, `use_config_enable_qty_inc` and `enable_qty_increments`.
+
+> **_NOTE:_** This feature adds a database column, run `php artisan migrate` after updating.
+
 ### Retrieving SKU's
 
 By default the `Repository` that you are extending will retrieve the SKU's from [justbetter/laravel-magento-products](https://github.com/justbetter/laravel-magento-products).
