@@ -36,9 +36,9 @@ class UpdateStockAsync implements UpdatesStockAsync
             return;
         }
 
-        $stockItems = $repository->backorders()
-            ? $stocks
-            : $stocks->filter(fn (Stock $stock): bool => $stock->advanced_stock !== null)->values();
+        $stockItems = $stocks
+            ->filter(fn (Stock $stock): bool => $repository->backorders() || $stock->advanced_stock !== null)
+            ->values();
 
         if ($stockItems->isNotEmpty()) {
             $this->backorders->update($stockItems);
