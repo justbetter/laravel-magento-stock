@@ -14,7 +14,6 @@ use JustBetter\MagentoStock\Actions\ProcessStocks;
 use JustBetter\MagentoStock\Actions\Retrieval\RetrieveAllStock;
 use JustBetter\MagentoStock\Actions\Retrieval\RetrieveStock;
 use JustBetter\MagentoStock\Actions\Retrieval\SaveStock;
-use JustBetter\MagentoStock\Actions\Update\Async\UpdateAdvancedStockAsync;
 use JustBetter\MagentoStock\Actions\Update\Async\UpdateBackordersAsync;
 use JustBetter\MagentoStock\Actions\Update\Async\UpdateMsiStockAsync;
 use JustBetter\MagentoStock\Actions\Update\Async\UpdateSimpleStockAsync;
@@ -54,7 +53,6 @@ class ServiceProvider extends BaseServiceProvider
         UpdateSimpleStock::bind();
         UpdateStock::bind();
 
-        UpdateAdvancedStockAsync::bind();
         UpdateBackordersAsync::bind();
         UpdateMsiStockAsync::bind();
         UpdateSimpleStockAsync::bind();

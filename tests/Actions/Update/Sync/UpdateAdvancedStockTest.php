@@ -38,7 +38,7 @@ final class UpdateAdvancedStockTest extends TestCase
             'product' => [
                 'extension_attributes' => [
                     'stock_item' => [
-                        'use_config_max_sale_qty' => false,
+                        'use_config_max_sale_qty' => 0,
                         'max_sale_qty' => 500,
                     ],
                 ],

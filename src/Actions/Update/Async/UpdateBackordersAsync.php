@@ -20,10 +20,7 @@ class UpdateBackordersAsync implements UpdatesBackordersAsync
                 'product' => [
                     'sku' => $stock->sku,
                     'extension_attributes' => [
-                        'stock_item' => [
-                            'use_config_backorders' => false,
-                            'backorders' => $stock->backorders->value,
-                        ],
+                        'stock_item' => $stock->stockItemSettings(),
                     ],
                 ],
             ])

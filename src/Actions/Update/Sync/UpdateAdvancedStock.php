@@ -18,7 +18,7 @@ class UpdateAdvancedStock implements UpdatesAdvancedStock
         $payload = [
             'product' => [
                 'extension_attributes' => [
-                    'stock_item' => $stock->advanced_stock,
+                    'stock_item' => $stock->advancedStockPayload(),
                 ],
             ],
         ];

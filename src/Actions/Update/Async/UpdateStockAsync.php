@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace JustBetter\MagentoStock\Actions\Update\Async;
 
 use Illuminate\Support\Collection;
-use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesAdvancedStockAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesBackordersAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesMsiStockAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesSimpleStockAsync;
@@ -19,9 +18,10 @@ class UpdateStockAsync implements UpdatesStockAsync
         protected UpdatesBackordersAsync $backorders,
         protected UpdatesSimpleStockAsync $simpleStock,
         protected UpdatesMsiStockAsync $msiStock,
-        protected UpdatesAdvancedStockAsync $advancedStock,
     ) {}
 
+    // Magento stores every async message as a complete stock item, fields that are not sent are reset.
+    // All stock item fields are therefore sent in one message per product.
     public function update(Collection $stocks): void
     {
         if ($stocks->isEmpty()) {
@@ -30,23 +30,21 @@ class UpdateStockAsync implements UpdatesStockAsync
 
         $repository = BaseRepository::resolve();
 
-        if ($repository->backorders()) {
-            $this->backorders->update($stocks);
-        }
-
-        $advancedStocks = $stocks
-            ->filter(fn (Stock $stock): bool => $stock->advanced_stock !== null)
-            ->values();
-
-        if ($advancedStocks->isNotEmpty()) {
-            $this->advancedStock->update($advancedStocks);
-        }
-
-        if ($repository->msi()) {
-            $this->msiStock->update($stocks);
-        } else {
+        if (! $repository->msi()) {
             $this->simpleStock->update($stocks);
+
+            return;
         }
+
+        $stockItems = $repository->backorders()
+            ? $stocks
+            : $stocks->filter(fn (Stock $stock): bool => $stock->advanced_stock !== null)->values();
+
+        if ($stockItems->isNotEmpty()) {
+            $this->backorders->update($stockItems);
+        }
+
+        $this->msiStock->update($stocks);
     }
 
     public static function bind(): void

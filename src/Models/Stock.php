@@ -94,6 +94,28 @@ class Stock extends Model
         $this->save();
     }
 
+    /** @return array<string, mixed> */
+    public function advancedStockPayload(): array
+    {
+        // Magento types use_config_min_sale_qty as an int and rejects a boolean, 1 and 0 are accepted by every field.
+        return collect($this->advanced_stock ?? [])
+            ->map(fn (mixed $value): mixed => is_bool($value) ? (int) $value : $value)
+            ->all();
+    }
+
+    /** @return array<string, mixed> */
+    public function stockItemSettings(): array
+    {
+        $settings = $this->advancedStockPayload();
+
+        if (BaseRepository::resolve()->backorders()) {
+            $settings['use_config_backorders'] = false;
+            $settings['backorders'] = $this->backorders->value;
+        }
+
+        return $settings;
+    }
+
     public function shouldRetry(): bool
     {
         return $this->fail_count < BaseRepository::resolve()->failLimit();

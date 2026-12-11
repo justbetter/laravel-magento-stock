@@ -6,14 +6,12 @@ namespace JustBetter\MagentoStock\Tests\Actions\Update\Async;
 
 use Illuminate\Support\Collection;
 use JustBetter\MagentoStock\Actions\Update\Async\UpdateStockAsync;
-use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesAdvancedStockAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesBackordersAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesMsiStockAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesSimpleStockAsync;
 use JustBetter\MagentoStock\Models\Stock;
 use JustBetter\MagentoStock\Tests\Fakes\FakeBackorderRepository;
 use JustBetter\MagentoStock\Tests\Fakes\FakeMsiRepository;
-use JustBetter\MagentoStock\Tests\Fakes\FakeRepository;
 use JustBetter\MagentoStock\Tests\TestCase;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\Test;
@@ -45,12 +43,12 @@ final class UpdateStockAsyncTest extends TestCase
     }
 
     #[Test]
-    public function it_updates_backorder_and_simple_stock(): void
+    public function it_updates_simple_stock(): void
     {
         config()->set('magento-stock.repository', FakeBackorderRepository::class);
 
         $this->mock(UpdatesBackordersAsync::class, function (MockInterface $mock): void {
-            $mock->shouldReceive('update')->once();
+            $mock->shouldNotReceive('update');
         });
 
         $this->mock(UpdatesSimpleStockAsync::class, function (MockInterface $mock): void {
@@ -97,10 +95,6 @@ final class UpdateStockAsyncTest extends TestCase
             $mock->shouldReceive('update')->once();
         });
 
-        $this->mock(UpdatesAdvancedStockAsync::class, function (MockInterface $mock): void {
-            $mock->shouldNotReceive('update');
-        });
-
         $stocks = collect();
 
         $stocks[] = Stock::query()->create([
@@ -126,17 +120,17 @@ final class UpdateStockAsyncTest extends TestCase
     }
 
     #[Test]
-    public function it_updates_advanced_stock(): void
+    public function it_updates_msi_stock_items(): void
     {
-        config()->set('magento-stock.repository', FakeRepository::class);
+        config()->set('magento-stock.repository', FakeMsiRepository::class);
 
-        $this->mock(UpdatesAdvancedStockAsync::class, function (MockInterface $mock): void {
+        $this->mock(UpdatesBackordersAsync::class, function (MockInterface $mock): void {
             $mock->shouldReceive('update')
                 ->once()
                 ->withArgs(fn (Collection $stocks): bool => $stocks->pluck('sku')->all() === ['::sku_1::']);
         });
 
-        $this->mock(UpdatesSimpleStockAsync::class, function (MockInterface $mock): void {
+        $this->mock(UpdatesMsiStockAsync::class, function (MockInterface $mock): void {
             $mock->shouldReceive('update')->once();
         });
 
