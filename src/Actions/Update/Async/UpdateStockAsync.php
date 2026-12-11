@@ -9,6 +9,7 @@ use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesBackordersAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesMsiStockAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesSimpleStockAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesStockAsync;
+use JustBetter\MagentoStock\Models\Stock;
 use JustBetter\MagentoStock\Repositories\BaseRepository;
 
 class UpdateStockAsync implements UpdatesStockAsync
@@ -16,9 +17,11 @@ class UpdateStockAsync implements UpdatesStockAsync
     public function __construct(
         protected UpdatesBackordersAsync $backorders,
         protected UpdatesSimpleStockAsync $simpleStock,
-        protected UpdatesMsiStockAsync $msiStock
+        protected UpdatesMsiStockAsync $msiStock,
     ) {}
 
+    // Magento stores every async message as a complete stock item, fields that are not sent are reset.
+    // All stock item fields are therefore sent in one message per product.
     public function update(Collection $stocks): void
     {
         if ($stocks->isEmpty()) {
@@ -27,15 +30,21 @@ class UpdateStockAsync implements UpdatesStockAsync
 
         $repository = BaseRepository::resolve();
 
-        if ($repository->backorders()) {
-            $this->backorders->update($stocks);
+        if (! $repository->msi()) {
+            $this->simpleStock->update($stocks);
+
+            return;
         }
 
-        if ($repository->msi()) {
-            $this->msiStock->update($stocks);
-        } else {
-            $this->simpleStock->update($stocks);
+        $stockItems = $stocks
+            ->filter(fn (Stock $stock): bool => $repository->backorders() || $stock->advanced_stock !== null)
+            ->values();
+
+        if ($stockItems->isNotEmpty()) {
+            $this->backorders->update($stockItems);
         }
+
+        $this->msiStock->update($stocks);
     }
 
     public static function bind(): void

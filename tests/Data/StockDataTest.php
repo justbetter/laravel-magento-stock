@@ -104,4 +104,39 @@ final class StockDataTest extends TestCase
 
         $this->assertNull($data['quantity']);
     }
+
+    #[Test]
+    public function it_passes_advanced_stock_rules(): void
+    {
+        config()->set('magento-stock.repository', FakeRepository::class);
+
+        StockData::of([
+            'sku' => '::sku::',
+            'in_stock' => true,
+            'quantity' => 10,
+            'advanced_stock' => [
+                'use_config_max_sale_qty' => false,
+                'max_sale_qty' => 500,
+            ],
+        ]);
+
+        $this->assertTrue(true, 'No exception thrown');
+    }
+
+    #[Test]
+    public function it_fails_advanced_stock_rules(): void
+    {
+        config()->set('magento-stock.repository', FakeRepository::class);
+
+        $this->expectException(ValidationException::class);
+
+        StockData::of([
+            'sku' => '::sku::',
+            'in_stock' => true,
+            'quantity' => 10,
+            'advanced_stock' => [
+                'unknown_option' => true,
+            ],
+        ]);
+    }
 }

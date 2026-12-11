@@ -26,6 +26,7 @@ class SaveStock implements SavesStock
             $model->quantity = $stock['quantity'] ?? 0;
 
             $model->backorders = $stock['backorders'] ?? Backorders::NoBackorders;
+            $model->advanced_stock = $stock['advanced_stock'];
 
             $model->msi_stock = $stock['msi_quantity'];
             $model->msi_status = $stock['msi_status'];

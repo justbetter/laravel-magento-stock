@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JustBetter\MagentoStock\Tests\Actions\Update\Async;
 
+use Illuminate\Support\Collection;
 use JustBetter\MagentoStock\Actions\Update\Async\UpdateStockAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesBackordersAsync;
 use JustBetter\MagentoStock\Contracts\Update\Async\UpdatesMsiStockAsync;
@@ -42,12 +43,12 @@ final class UpdateStockAsyncTest extends TestCase
     }
 
     #[Test]
-    public function it_updates_backorder_and_simple_stock(): void
+    public function it_updates_simple_stock(): void
     {
         config()->set('magento-stock.repository', FakeBackorderRepository::class);
 
         $this->mock(UpdatesBackordersAsync::class, function (MockInterface $mock): void {
-            $mock->shouldReceive('update')->once();
+            $mock->shouldNotReceive('update');
         });
 
         $this->mock(UpdatesSimpleStockAsync::class, function (MockInterface $mock): void {
@@ -116,5 +117,36 @@ final class UpdateStockAsyncTest extends TestCase
         $action->update($stocks);
 
         $this->assertSame(1, Stock::query()->where('update', '=', true)->count());
+    }
+
+    #[Test]
+    public function it_updates_msi_stock_items(): void
+    {
+        config()->set('magento-stock.repository', FakeMsiRepository::class);
+
+        $this->mock(UpdatesBackordersAsync::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('update')
+                ->once()
+                ->withArgs(fn (Collection $stocks): bool => $stocks->pluck('sku')->all() === ['::sku_1::']);
+        });
+
+        $this->mock(UpdatesMsiStockAsync::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('update')->once();
+        });
+
+        $stocks = collect([
+            Stock::query()->create([
+                'sku' => '::sku_1::',
+                'update' => true,
+                'advanced_stock' => ['use_config_max_sale_qty' => true],
+            ]),
+            Stock::query()->create([
+                'sku' => '::sku_2::',
+                'update' => true,
+            ]),
+        ]);
+
+        $action = app(UpdateStockAsync::class);
+        $action->update($stocks);
     }
 }

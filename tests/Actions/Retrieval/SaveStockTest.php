@@ -22,6 +22,7 @@ final class SaveStockTest extends TestCase
             'in_stock' => true,
             'quantity' => 10,
             'backorders' => Backorders::Backorders,
+            'advanced_stock' => ['use_config_max_sale_qty' => true],
             'msi_quantity' => ['A' => 10],
             'msi_status' => ['A' => true],
         ]);
@@ -38,6 +39,7 @@ final class SaveStockTest extends TestCase
         $this->assertTrue($model->in_stock);
         $this->assertEquals(10, $model->quantity);
         $this->assertEquals(Backorders::Backorders, $model->backorders);
+        $this->assertSame(['use_config_max_sale_qty' => true], $model->advanced_stock);
         $this->assertEquals(['A' => 10], $model->msi_stock);
         $this->assertEquals(['A' => true], $model->msi_status);
         $this->assertTrue($model->sync);

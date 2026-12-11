@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace JustBetter\MagentoStock\Actions\Update\Sync;
 
 use JustBetter\MagentoProducts\Contracts\ChecksMagentoExistence;
+use JustBetter\MagentoStock\Contracts\Update\Sync\UpdatesAdvancedStock;
 use JustBetter\MagentoStock\Contracts\Update\Sync\UpdatesBackorders;
 use JustBetter\MagentoStock\Contracts\Update\Sync\UpdatesMsiStock;
 use JustBetter\MagentoStock\Contracts\Update\Sync\UpdatesSimpleStock;
@@ -20,6 +21,7 @@ class UpdateStock implements UpdatesStock
         protected UpdatesBackorders $backorders,
         protected UpdatesSimpleStock $simpleStock,
         protected UpdatesMsiStock $msiStock,
+        protected UpdatesAdvancedStock $advancedStock,
     ) {}
 
     public function update(Stock $stock): void
@@ -40,6 +42,10 @@ class UpdateStock implements UpdatesStock
 
         if ($repository->backorders()) {
             $this->backorders->update($stock);
+        }
+
+        if ($stock->advanced_stock !== null) {
+            $this->advancedStock->update($stock);
         }
 
         if ($repository->msi()) {

@@ -21,6 +21,7 @@ class UpdateSimpleStockAsync implements UpdatesSimpleStockAsync
                     'sku' => $stock->sku,
                     'extension_attributes' => [
                         'stock_item' => [
+                            ...$stock->stockItemSettings(),
                             'is_in_stock' => $stock->in_stock,
                             'qty' => $stock->quantity,
                         ],

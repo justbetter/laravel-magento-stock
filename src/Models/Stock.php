@@ -20,6 +20,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property bool $sync
  * @property bool $in_stock
  * @property Backorders $backorders
+ * @property ?array $advanced_stock
  * @property int $quantity
  * @property ?array $msi_stock
  * @property ?array $msi_status
@@ -45,6 +46,7 @@ class Stock extends Model
         'sync' => 'bool',
         'in_stock' => 'bool',
         'backorders' => Backorders::class,
+        'advanced_stock' => 'array',
         'retrieve' => 'bool',
         'update' => 'bool',
         'last_retrieved' => 'datetime',
@@ -92,6 +94,28 @@ class Stock extends Model
         $this->save();
     }
 
+    /** @return array<string, mixed> */
+    public function advancedStockPayload(): array
+    {
+        // Magento types use_config_min_sale_qty as an int and rejects a boolean, 1 and 0 are accepted by every field.
+        return collect($this->advanced_stock ?? [])
+            ->map(fn (mixed $value): mixed => is_bool($value) ? (int) $value : $value)
+            ->all();
+    }
+
+    /** @return array<string, mixed> */
+    public function stockItemSettings(): array
+    {
+        $settings = $this->advancedStockPayload();
+
+        if (BaseRepository::resolve()->backorders()) {
+            $settings['use_config_backorders'] = false;
+            $settings['backorders'] = $this->backorders->value;
+        }
+
+        return $settings;
+    }
+
     public function shouldRetry(): bool
     {
         return $this->fail_count < BaseRepository::resolve()->failLimit();
@@ -99,7 +123,7 @@ class Stock extends Model
 
     public function getActivitylogOptions(): LogOptions
     {
-        $fields = ['sync', 'backorders'];
+        $fields = ['sync', 'backorders', 'advanced_stock'];
 
         if (BaseRepository::resolve()->msi()) {
             $fields = array_merge($fields, ['msi_stock', 'msi_status']);
