@@ -1,6 +1,16 @@
 # Changelog 
 
-[Unreleased changes](https://github.com/justbetter/laravel-magento-stock/compare/2.4.4...main)
+[Unreleased changes](https://github.com/justbetter/laravel-magento-stock/compare/2.5.0...main)
+## [2.5.0](https://github.com/justbetter/laravel-magento-stock/releases/tag/2.5.0) - 2026-12-11
+
+### What's Changed
+* Compatibility with advanced stock magento  by @BobWez98 in https://github.com/justbetter/laravel-magento-stock/pull/43
+
+### New Contributors
+* @BobWez98 made their first contribution in https://github.com/justbetter/laravel-magento-stock/pull/43
+
+**Full Changelog**: https://github.com/justbetter/laravel-magento-stock/compare/2.4.4...2.5.0
+
 ## [2.4.4](https://github.com/justbetter/laravel-magento-stock/releases/tag/2.4.4) - 2026-10-12
 
 ### What's Changed
